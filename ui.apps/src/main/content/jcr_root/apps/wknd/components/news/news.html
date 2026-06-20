@@ -1,0 +1,13 @@
+<sly data-sly-use.newsModel="com.adobe.aem.guides.wknd.core.models.NewsModel"
+     data-sly-use.placeholderTemplate="core/wcm/components/commons/v1/templates.html"
+     data-sly-use.clientlib="/libs/granite/sightly/templates/clientlib.html">
+    
+    <sly data-sly-call="${clientlib.all @ categories='wknd.components.news'}"/>
+
+    <div class="cmp-news" data-query="${newsModel.searchQuery}">
+        <!-- Client-side JavaScript will inject news items here -->
+        <div class="cmp-news__loading">Loading news for '${newsModel.searchQuery}'...</div>
+    </div>
+    
+    <sly data-sly-call="${placeholderTemplate.placeholder @ isEmpty=!newsModel.searchQuery, classAppend='cmp-news'}"></sly>
+</sly>

@@ -1,0 +1,42 @@
+<sly data-sly-use.profile="com.adobe.aem.guides.wknd.core.models.EmployeeProfile"
+     data-sly-use.placeholderTemplate="core/wcm/components/commons/v1/templates.html"
+     data-sly-use.clientlib="/libs/granite/sightly/templates/clientlib.html">
+    <sly data-sly-call="${clientlib.all @ categories='wknd.components.employeeprofile'}"/>
+
+    <sly data-sly-test.hasContent="${profile.employeeName}">
+        <div class="cmp-employeeprofile cmp-employeeprofile--theme-${profile.theme}">
+            <div class="cmp-employeeprofile__image-container" data-sly-test="${profile.profileImage}">
+                <img class="cmp-employeeprofile__image" src="${profile.profileImage}" alt="${profile.employeeName} Profile Image"/>
+            </div>
+            
+            <div class="cmp-employeeprofile__content">
+                <h2 class="cmp-employeeprofile__name">${profile.employeeName}</h2>
+                
+                <h3 class="cmp-employeeprofile__designation" data-sly-test="${profile.designation}">
+                    ${profile.designation}
+                </h3>
+                
+                <div class="cmp-employeeprofile__description" data-sly-test="${profile.description}">
+                    ${profile.description}
+                </div>
+                
+                <div class="cmp-employeeprofile__skills-container" data-sly-test="${profile.skills}">
+                    <h4 class="cmp-employeeprofile__skills-title">Skills</h4>
+                    <ul class="cmp-employeeprofile__skills" data-sly-list.skill="${profile.skills}">
+                        <li class="cmp-employeeprofile__skill-item">${skill}</li>
+                    </ul>
+                </div>
+                
+                <div class="cmp-employeeprofile__actions">
+                    <a class="cmp-employeeprofile__action-btn cmp-employeeprofile__action-btn--contact" 
+                       href="${profile.linkedinUrl ? profile.linkedinUrl : '#'}" 
+                       target="${profile.linkedinUrl ? '_blank' : '_self'}"
+                       data-sly-test="${profile.showContactButton}">
+                        Contact Me
+                    </a>
+                </div>
+            </div>
+        </div>
+    </sly>
+    <sly data-sly-call="${placeholderTemplate.placeholder @ isEmpty=!hasContent, classAppend='cmp-employeeprofile'}"></sly>
+</sly>

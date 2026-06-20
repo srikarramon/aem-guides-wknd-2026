@@ -1,0 +1,12 @@
+<div data-sly-use.title="com.adobe.aem.guides.wknd.core.models.CustomTitle"
+     class="cmp-customtitle">
+    
+    <!-- Delegate the main title and placeholder rendering to the core component's HTL natively -->
+    <sly data-sly-resource="${'.' @ resourceType='core/wcm/components/title/v3/title'}"></sly>
+    
+    <!-- Inject our new subtitle directly below it -->
+    <h4 class="cmp-customtitle__subtitle" data-sly-test="${title.subtitle}" style="color: #666; font-style: italic; margin-top: -10px;">
+        ${title.subtitle}
+    </h4>
+
+</div>

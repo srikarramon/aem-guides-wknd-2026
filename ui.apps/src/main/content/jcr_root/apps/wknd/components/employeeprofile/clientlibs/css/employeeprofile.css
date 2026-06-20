@@ -1,0 +1,106 @@
+/* Employee Profile Component Styles */
+
+.cmp-employeeprofile {
+    display: flex;
+    flex-direction: column;
+    background-color: #ffffff;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.cmp-employeeprofile--theme-dark {
+    background-color: #333333;
+    color: #ffffff;
+    border-color: #444444;
+}
+
+.cmp-employeeprofile--theme-primary {
+    background-color: #f0f8ff;
+    border-color: #007bff;
+}
+
+.cmp-employeeprofile__image-container {
+    text-align: center;
+    margin-bottom: 15px;
+}
+
+.cmp-employeeprofile__image {
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid #007bff;
+}
+
+.cmp-employeeprofile__content {
+    text-align: center;
+}
+
+.cmp-employeeprofile__name {
+    margin: 0 0 5px 0;
+    font-size: 1.5rem;
+    font-weight: 600;
+}
+
+.cmp-employeeprofile__designation {
+    margin: 0 0 15px 0;
+    font-size: 1.1rem;
+    color: #666666;
+    font-weight: 400;
+}
+
+.cmp-employeeprofile--theme-dark .cmp-employeeprofile__designation {
+    color: #cccccc;
+}
+
+.cmp-employeeprofile__description {
+    margin-bottom: 20px;
+    line-height: 1.6;
+}
+
+.cmp-employeeprofile__skills-title {
+    margin: 0 0 10px 0;
+    font-size: 1.2rem;
+}
+
+.cmp-employeeprofile__skills {
+    list-style-type: none;
+    padding: 0;
+    margin: 0 0 20px 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+}
+
+.cmp-employeeprofile__skill-item {
+    background-color: #f0f0f0;
+    color: #333333;
+    padding: 5px 10px;
+    border-radius: 15px;
+    font-size: 0.9rem;
+}
+
+.cmp-employeeprofile--theme-dark .cmp-employeeprofile__skill-item {
+    background-color: #555555;
+    color: #ffffff;
+}
+
+.cmp-employeeprofile__action-btn {
+    display: inline-block;
+    background-color: #007bff;
+    color: #ffffff;
+    padding: 10px 20px;
+    border-radius: 4px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: background-color 0.3s;
+}
+
+.cmp-employeeprofile__action-btn:hover {
+    background-color: #0056b3;
+    color: #ffffff;
+}

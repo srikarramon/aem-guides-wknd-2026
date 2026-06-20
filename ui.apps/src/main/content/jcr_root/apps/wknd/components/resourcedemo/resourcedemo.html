@@ -1,0 +1,20 @@
+<div data-sly-use.model="com.adobe.aem.guides.wknd.core.models.ResourceDemoModel"
+     data-sly-use.placeholderTemplate="core/wcm/components/commons/v1/templates.html"
+     class="cmp-resourcedemo"
+     style="border: 2px solid #2196F3; padding: 20px; border-radius: 8px; margin-bottom: 20px; font-family: 'Inter', sans-serif;">
+    
+    <h2 style="color: #2196F3; margin-top: 0;">Resource Adaptable Component</h2>
+    <p style="font-size: 12px; color: #666; font-style: italic;">I only know about JCR properties. I cannot read the URL or Request.</p>
+    
+    <div style="background: #f5f5f5; padding: 15px; border-radius: 4px;">
+        <div data-sly-test="${model.authorTitle}" style="margin-bottom: 10px;">
+            <strong>Title (from JCR):</strong> ${model.authorTitle}
+        </div>
+        <div data-sly-test="${model.authorBio}">
+            <strong>Bio (from JCR):</strong> ${model.authorBio}
+        </div>
+    </div>
+
+    <!-- Placeholder for authoring -->
+    <sly data-sly-call="${placeholderTemplate.placeholder @ isEmpty=!model.authorTitle}"></sly>
+</div>

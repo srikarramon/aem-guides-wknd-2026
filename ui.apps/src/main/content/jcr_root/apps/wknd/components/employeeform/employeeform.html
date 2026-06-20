@@ -1,0 +1,54 @@
+<sly data-sly-use.formModel="com.adobe.aem.guides.wknd.core.models.EmployeeFormModel"
+     data-sly-use.placeholderTemplate="core/wcm/components/commons/v1/templates.html"
+     data-sly-use.clientlib="/libs/granite/sightly/templates/clientlib.html">
+    
+    <sly data-sly-call="${clientlib.all @ categories='wknd.components.employeeform'}"/>
+
+    <div class="cmp-employeeform">
+        <h2 class="cmp-employeeform__title">${formModel.formTitle}</h2>
+        
+        <div class="cmp-employeeform__success-message" style="display:none; text-align:center; padding: 40px; background-color: #f8f9fa; border-radius: 8px; border: 1px solid #e9ecef;">
+            <div style="color: #28a745; font-size: 80px; line-height: 1; margin-bottom: 20px;">&#10004;</div>
+            <h2 style="color: #333; margin-bottom: 10px;">${formModel.successMessage || 'Success!'}</h2>
+            <button type="button" onclick="window.location.reload();" style="margin-top: 20px; padding: 10px 20px; background-color: #0070d2; color: white; border: none; border-radius: 4px; font-size: 16px; cursor: pointer;">
+                Reload Page
+            </button>
+        </div>
+        <div class="cmp-employeeform__error-message" style="display:none;">
+            An error occurred while saving. Please try again.
+        </div>
+
+        <form id="employee-details-form" class="cmp-employeeform__form" method="POST" action="/bin/wknd/employeeform" data-redirect-path="${formModel.redirectPath}">
+            <div class="cmp-employeeform__field">
+                <label for="employeeid">Employee ID *</label>
+                <input type="text" id="employeeid" name="employeeid" required pattern="^[0-9]+$" title="Employee ID must be numeric only." />
+            </div>
+            
+            <div class="cmp-employeeform__field">
+                <label for="firstName">First Name *</label>
+                <input type="text" id="firstName" name="firstName" required pattern="^[A-Za-z]{2,}$" title="First name must contain only alphabets and be at least 2 characters long." />
+            </div>
+
+            <div class="cmp-employeeform__field">
+                <label for="lastName">Last Name *</label>
+                <input type="text" id="lastName" name="lastName" required pattern="^[A-Za-z]{2,}$" title="Last name must contain only alphabets and be at least 2 characters long." />
+            </div>
+
+            <div class="cmp-employeeform__field">
+                <label for="email">Email *</label>
+                <input type="email" id="email" name="email" required title="Please enter a valid email address." />
+            </div>
+
+            <div class="cmp-employeeform__field">
+                <label for="designation">Designation *</label>
+                <input type="text" id="designation" name="designation" required minlength="2" pattern="^[A-Za-z0-9\s\-\.]+$" title="Designation must be at least 2 characters long and contain valid characters." />
+            </div>
+
+            <div class="cmp-employeeform__actions">
+                <button type="submit" class="cmp-employeeform__submit">${formModel.submitLabel}</button>
+            </div>
+        </form>
+    </div>
+    
+    <sly data-sly-call="${placeholderTemplate.placeholder @ isEmpty=!formModel.formTitle, classAppend='cmp-employeeform'}"></sly>
+</sly>

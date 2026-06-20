@@ -1,0 +1,17 @@
+<div data-sly-use.crud="com.adobe.aem.guides.wknd.core.models.ResourceCrudDemoModel"
+     style="border: 2px dashed #9C27B0; padding: 20px; border-radius: 8px; margin-bottom: 20px; font-family: 'Inter', sans-serif;">
+    
+    <h2 style="color: #9C27B0; margin-top: 0;">ResourceResolver CRUD Demo</h2>
+    
+    <p>To test this API, append one of the following to your page URL and hit Enter:</p>
+    <ul style="background: #fdf5ff; padding: 15px 30px; border-radius: 4px;">
+        <li><code>?crudAction=create</code></li>
+        <li><code>?crudAction=read</code></li>
+        <li><code>?crudAction=update</code></li>
+        <li><code>?crudAction=delete</code></li>
+    </ul>
+
+    <div style="margin-top: 20px; padding: 15px; background: #e1bee7; color: #4a148c; border-radius: 4px; font-weight: bold;">
+        STATUS: ${crud.statusMessage}
+    </div>
+</div>

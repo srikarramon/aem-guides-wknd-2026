@@ -1,0 +1,15 @@
+<sly data-sly-use.placeholderTemplate="core/wcm/components/commons/v1/templates.html">
+    <div class="cmp-productdetails" data-sly-test="${properties.pid}">
+        <h2>Product Information</h2>
+        <ul>
+            <li><strong>ID:</strong> ${properties.pid}</li>
+            <li><strong>Name:</strong> ${properties.pname}</li>
+            <li><strong>Price:</strong> ${properties.pprice}</li>
+        </ul>
+        <p>
+            <a href="${resource.path}.data.json" target="_blank" class="cmp-productdetails__apilink">View JSON Data (Resource Servlet)</a>
+        </p>
+    </div>
+    
+    <sly data-sly-call="${placeholderTemplate.placeholder @ isEmpty=!properties.pid, classAppend='cmp-productdetails'}"></sly>
+</sly>

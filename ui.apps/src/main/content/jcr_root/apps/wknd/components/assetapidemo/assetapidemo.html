@@ -1,0 +1,158 @@
+<div data-sly-use.model="com.adobe.aem.guides.wknd.core.models.AssetAPIDemoModel" 
+     class="cmp-assetapi-demo" 
+     style="padding: 20px; border: 2px solid #8e44ad; max-width: 800px; margin: 20px auto; border-radius: 8px; font-family: sans-serif; background-color: #fdfbfd;">
+    
+    <h2 style="margin-top: 0; color: #8e44ad;">Asset API Introspection</h2>
+
+    <sly data-sly-test="${!model.assetPath}">
+        <p style="color: red;">Please select an Asset from the DAM using the component dialog.</p>
+    </sly>
+
+    <sly data-sly-test="${model.assetPath && model.title}">
+        
+        <!-- Status check from AssetManager -->
+        <div style="background-color: #e8daef; padding: 10px; border-radius: 5px; margin-bottom: 20px; color: #512e5f;">
+            <strong data-sly-test="${model.assetManagerInitialized}">✓ AssetManager API successfully initialized! (Ready for programmatic uploads)</strong>
+        </div>
+
+        <!-- NEW: Asset Actions Panel -->
+        <div style="background-color: #fff; border: 1px solid #ddd; padding: 15px; border-radius: 5px; margin-bottom: 20px;">
+            <h3 style="margin-top: 0; font-size: 16px;">Manage This Asset</h3>
+            <div style="display: flex; gap: 10px;">
+                <button onclick="executeAssetAction('COPY', '${model.assetPath @ context='scriptString'}')" 
+                        style="padding: 8px 15px; background: #3498db; color: white; border: none; border-radius: 4px; cursor: pointer;">
+                    Copy Asset
+                </button>
+                <button onclick="executeAssetAction('MOVE', '${model.assetPath @ context='scriptString'}')" 
+                        style="padding: 8px 15px; background: #f39c12; color: white; border: none; border-radius: 4px; cursor: pointer;">
+                    Move Asset
+                </button>
+                <button onclick="executeAssetAction('DELETE', '${model.assetPath @ context='scriptString'}')" 
+                        style="padding: 8px 15px; background: #e74c3c; color: white; border: none; border-radius: 4px; cursor: pointer;">
+                    Delete Asset
+                </button>
+            </div>
+            <!-- STATUS MESSAGE -->
+            <div id="assetStatusMessage" style="margin-top: 15px; padding: 10px; border-radius: 4px; display: none; font-size: 14px;"></div>
+        </div>
+
+        <div style="display: flex; gap: 20px;">
+            <!-- Visual Image Display -->
+            <div style="flex: 1; text-align: center; border: 1px solid #ccc; padding: 10px; background: white; border-radius: 4px;">
+                <img src="${model.assetPath}" alt="${model.title}" style="max-width: 100%; max-height: 250px; display: block; margin: 0 auto;"/>
+                <p style="margin: 10px 0 0 0; font-size: 14px; color: #555;"><code>${model.assetPath}</code></p>
+            </div>
+
+            <!-- Metadata Table -->
+            <div style="flex: 1;">
+                <h3 style="margin-top: 0;">Extracted Metadata</h3>
+                <table style="width: 100%; border-collapse: collapse; font-size: 14px;">
+                    <tr style="border-bottom: 1px solid #eee;">
+                        <td style="padding: 6px 0; font-weight: bold;">Title:</td>
+                        <td style="padding: 6px 0;">${model.title}</td>
+                    </tr>
+                    <tr style="border-bottom: 1px solid #eee;">
+                        <td style="padding: 6px 0; font-weight: bold;">Mime Type:</td>
+                        <td style="padding: 6px 0;"><code>${model.mimeType}</code></td>
+                    </tr>
+                    <tr style="border-bottom: 1px solid #eee;">
+                        <td style="padding: 6px 0; font-weight: bold;">Dimensions:</td>
+                        <td style="padding: 6px 0;">${model.dimensions}</td>
+                    </tr>
+                    <tr style="border-bottom: 1px solid #eee;">
+                        <td style="padding: 6px 0; font-weight: bold;">Original Size:</td>
+                        <td style="padding: 6px 0;">${model.sizeBytes} bytes</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <!-- Renditions Listing -->
+        <div style="margin-top: 30px;">
+            <h3>AEM Auto-Generated Renditions</h3>
+            <p style="font-size: 14px; color: #666; margin-top: -10px;">When this asset was uploaded, the DAM Update Asset workflow automatically generated the following web and thumbnail renditions:</p>
+            
+            <table style="width: 100%; border-collapse: collapse; text-align: left; background-color: white; border: 1px solid #ddd; font-size: 13px;">
+                <thead>
+                    <tr style="background: #eee;">
+                        <th style="padding: 8px; border-bottom: 2px solid #ccc;">Rendition Name</th>
+                        <th style="padding: 8px; border-bottom: 2px solid #ccc;">File Size</th>
+                    </tr>
+                </thead>
+                <tbody data-sly-list.rendition="${model.renditions}">
+                    <tr style="border-bottom: 1px solid #eee;">
+                        <td style="padding: 8px;"><strong>${rendition.name}</strong></td>
+                        <td style="padding: 8px;">${rendition.formattedSize}</td>
+                    </tr>
+                </tbody>
+            </table>
+            <p data-sly-test="${!model.renditions}" style="font-style: italic; color: #666;">No renditions found (workflow may not have run).</p>
+        </div>
+
+        <script>
+            function executeAssetAction(action, targetPath) {
+                const statusBox = document.getElementById('assetStatusMessage');
+                statusBox.style.display = 'none';
+
+                let formData = new URLSearchParams();
+                formData.append('action', action);
+                formData.append('targetPath', targetPath);
+
+                if (action === 'DELETE') {
+                    if (!confirm("Are you sure you want to permanently delete this asset?\\n\\n" + targetPath)) return;
+                } else if (action === 'COPY' || action === 'MOVE') {
+                    // Intelligently default to the asset's current parent folder
+                    const parentDir = targetPath.substring(0, targetPath.lastIndexOf('/'));
+                    const dest = prompt("Enter the destination folder path:", parentDir);
+                    if (!dest) return;
+                    formData.append('destinationPath', dest);
+                }
+
+                // Fetch CSRF Token for security
+                fetch('/libs/granite/csrf/token.json', { cache: 'no-store', credentials: 'same-origin' })
+                .then(response => response.json())
+                .then(csrfData => {
+                    return fetch('/bin/wknd/asset-action', {
+                        method: 'POST',
+                        body: formData,
+                        credentials: 'same-origin',
+                        headers: {
+                            'Content-Type': 'application/x-www-form-urlencoded',
+                            'CSRF-Token': csrfData.token
+                        }
+                    });
+                })
+                .then(response => response.json().then(data => ({ status: response.status, body: data })))
+                .then(result => {
+                    statusBox.style.display = 'block';
+                    if (result.status === 200) {
+                        statusBox.style.backgroundColor = '#d4edda';
+                        statusBox.style.color = '#155724';
+                        statusBox.style.border = '1px solid #c3e6cb';
+                        statusBox.innerText = result.body.message;
+                        
+                        if (action === 'DELETE') {
+                            setTimeout(() => location.reload(), 1500); // Reload to clear the UI
+                        }
+                    } else {
+                        statusBox.style.backgroundColor = '#f8d7da';
+                        statusBox.style.color = '#721c24';
+                        statusBox.style.border = '1px solid #f5c6cb';
+                        statusBox.innerText = result.body.message;
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    statusBox.style.display = 'block';
+                    statusBox.style.backgroundColor = '#f8d7da';
+                    statusBox.style.color = '#721c24';
+                    statusBox.innerText = 'A critical server error occurred.';
+                });
+            }
+        </script>
+    </sly>
+    
+    <sly data-sly-test="${model.assetPath && !model.title}">
+        <p style="color: red;">The selected path is not a valid DAM Asset!</p>
+    </sly>
+</div>

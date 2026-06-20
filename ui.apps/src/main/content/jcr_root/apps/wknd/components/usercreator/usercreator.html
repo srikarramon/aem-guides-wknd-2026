@@ -1,0 +1,130 @@
+<div data-sly-use.model="com.adobe.aem.guides.wknd.core.models.UserCreatorModel" class="cmp-usercreator" style="padding: 20px; border: 1px solid #ccc; max-width: 600px; margin: 20px auto; border-radius: 8px; font-family: sans-serif;">
+    <h2>Create AEM User</h2>
+    <p>Use this tool to programmatically create an AEM User and add them to a group.</p>
+
+    <!-- The Form -->
+    <form id="userCreationForm" style="display: flex; flex-direction: column; gap: 15px;">
+        <div>
+            <label for="username" style="display: block; font-weight: bold; margin-bottom: 5px;">Username:</label>
+            <input type="text" id="username" name="username" required style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px;">
+        </div>
+
+        <div>
+            <label for="password" style="display: block; font-weight: bold; margin-bottom: 5px;">Password:</label>
+            <input type="password" id="password" name="password" required style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px;">
+        </div>
+
+        <div>
+            <label for="groupName" style="display: block; font-weight: bold; margin-bottom: 5px;">Assign to AEM Group:</label>
+            <select id="groupName" name="groupName" required style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px;">
+                <option value="" disabled selected>Select a group...</option>
+                <sly data-sly-list.group="${model.groupNames}">
+                    <option value="${group}">${group}</option>
+                </sly>
+            </select>
+        </div>
+
+        <button type="submit" style="padding: 10px 15px; background-color: #0054ff; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; margin-top: 10px;">
+            Create User
+        </button>
+    </form>
+
+    <!-- Status Message Area -->
+    <div id="statusMessage" style="margin-top: 20px; padding: 10px; border-radius: 4px; display: none;"></div>
+
+    <!-- Recently Created Users Refresh Panel -->
+    <div style="margin-top: 30px; border-top: 2px solid #eee; padding-top: 20px;">
+        <h3>Recently Created Users</h3>
+        <ul id="recentUsersList" style="list-style-type: none; padding: 0; margin: 0;">
+            <li style="color: #666; font-style: italic;" id="noUsersFallback">No users created in this session yet.</li>
+        </ul>
+    </div>
+</div>
+
+<!-- Embedded JS for AJAX form submission and dynamic refresh -->
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const form = document.getElementById('userCreationForm');
+    const statusMessage = document.getElementById('statusMessage');
+    const recentUsersList = document.getElementById('recentUsersList');
+    const noUsersFallback = document.getElementById('noUsersFallback');
+
+    if (form) {
+        form.addEventListener('submit', function(e) {
+            e.preventDefault(); // Prevent page reload!
+
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const groupName = document.getElementById('groupName').value;
+
+            // Reset Status
+            statusMessage.style.display = 'none';
+            
+            // Prepare POST data
+            const formData = new URLSearchParams();
+            formData.append('username', username);
+            formData.append('password', password);
+            formData.append('groupName', groupName);
+
+            // 1. Fetch the AEM CSRF Token (prevent caching)
+            fetch('/libs/granite/csrf/token.json', { cache: 'no-store', credentials: 'same-origin' })
+            .then(response => response.json())
+            .then(csrfData => {
+                const csrfToken = csrfData.token;
+
+                // 2. Execute AJAX POST to our Servlet WITH the token and credentials
+                return fetch('/bin/wknd/create-user', {
+                    method: 'POST',
+                    body: formData,
+                    credentials: 'same-origin',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                        'CSRF-Token': csrfToken
+                    }
+                });
+            })
+            .then(response => response.json().then(data => ({ status: response.status, body: data })))
+            .then(result => {
+                const data = result.body;
+                statusMessage.style.display = 'block';
+
+                if (result.status === 200) {
+                    // Success State
+                    statusMessage.style.backgroundColor = '#d4edda';
+                    statusMessage.style.color = '#155724';
+                    statusMessage.style.border = '1px solid #c3e6cb';
+                    statusMessage.innerText = data.message;
+
+                    // Add to "Recent Users" list dynamically!
+                    if (noUsersFallback) {
+                        noUsersFallback.style.display = 'none';
+                    }
+                    const li = document.createElement('li');
+                    li.style.padding = '8px';
+                    li.style.borderBottom = '1px solid #eee';
+                    li.innerHTML = '<strong>' + username + '</strong> <em>(Assigned to: ' + groupName + ')</em> - <span style="color: green;">✔ Success</span>';
+                    recentUsersList.prepend(li);
+
+                    // Clear form inputs
+                    form.reset();
+
+                } else {
+                    // Error State
+                    statusMessage.style.backgroundColor = '#f8d7da';
+                    statusMessage.style.color = '#721c24';
+                    statusMessage.style.border = '1px solid #f5c6cb';
+                    statusMessage.innerText = data.message;
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                statusMessage.style.display = 'block';
+                statusMessage.style.backgroundColor = '#f8d7da';
+                statusMessage.style.color = '#721c24';
+                statusMessage.style.border = '1px solid #f5c6cb';
+                statusMessage.innerText = 'A critical error occurred while attempting to reach the server.';
+            });
+        });
+    }
+});
+</script>

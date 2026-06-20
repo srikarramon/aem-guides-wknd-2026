@@ -1,0 +1,151 @@
+<sly data-sly-use.model="com.adobe.aem.guides.wknd.core.models.HtlDemoModel"/>
+
+<!-- 1. The Authoring Placeholder Pattern -->
+<sly data-sly-test="${!properties.title && wcmmode.edit}">
+    <div style="padding: 20px; border: 2px dashed #ccc; text-align: center; color: #777;">
+        Please configure the HTL Demo Component to see all features.
+    </div>
+</sly>
+
+<!-- Main Container (Only shown if configured) -->
+<sly data-sly-test="${properties.title}">
+    <div style="font-family: sans-serif; max-width: 900px; margin: 0 auto; border: 1px solid #ccc; border-radius: 8px; overflow: hidden; background: #fafafa;">
+
+        <!-- 2. data-sly-include -->
+        <sly data-sly-include="header.html"></sly>
+
+        <div style="padding: 20px;">
+
+            <!-- 3. Expression Language and Global Objects -->
+            <section style="margin-bottom: 30px;">
+                <h2 style="color: #2980b9; border-bottom: 1px solid #eee; padding-bottom: 5px;">1. Expression Language & Global Objects</h2>
+                <ul style="background: white; padding: 15px 30px; border: 1px solid #ddd; border-radius: 4px;">
+                    <li><strong>Page Title:</strong> ${currentPage.title}</li>
+                    <li><strong>Resource Path:</strong> <code>${resource.path}</code></li>
+                    <li><strong>Is Edit Mode?</strong> ${wcmmode.edit ? 'Yes' : 'No'}</li>
+                </ul>
+            </section>
+
+            <!-- 4. data-sly-text and data-sly-element -->
+            <section style="margin-bottom: 30px;">
+                <h2 style="color: #2980b9; border-bottom: 1px solid #eee; padding-bottom: 5px;">2. data-sly-text & data-sly-element</h2>
+                <div style="background: white; padding: 15px; border: 1px solid #ddd; border-radius: 4px;">
+                    <!-- Renders as <h1...><h4...> etc based on the dialog selection -->
+                    <h1 data-sly-element="${model.headingType}" 
+                        data-sly-text="${model.title}" 
+                        style="color: #e74c3c; margin-top: 0;">Default Text</h1>
+                    <p style="font-size: 13px; color: #7f8c8d;">^ This element was dynamically rendered as an <code>&lt;${model.headingType}&gt;</code></p>
+                </div>
+            </section>
+
+            <!-- 5. data-sly-test -->
+            <section style="margin-bottom: 30px;">
+                <h2 style="color: #2980b9; border-bottom: 1px solid #eee; padding-bottom: 5px;">3. Conditional Rendering (data-sly-test)</h2>
+                <div style="background: white; padding: 15px; border: 1px solid #ddd; border-radius: 4px;">
+                    <div data-sly-test="${model.showContent}" style="padding: 10px; background: #d4edda; color: #155724; border-radius: 4px;">
+                        <strong>showContent is TRUE!</strong> This block is rendered.
+                    </div>
+                    <div data-sly-test="${!model.showContent}" style="padding: 10px; background: #f8d7da; color: #721c24; border-radius: 4px;">
+                        <strong>showContent is FALSE!</strong> This alternative block is rendered.
+                    </div>
+                </div>
+            </section>
+
+            <!-- 6. data-sly-list vs data-sly-repeat -->
+            <section style="margin-bottom: 30px;">
+                <h2 style="color: #2980b9; border-bottom: 1px solid #eee; padding-bottom: 5px;">4. data-sly-list vs data-sly-repeat</h2>
+                <div style="display: flex; gap: 20px;">
+                    
+                    <div style="flex: 1; background: white; padding: 15px; border: 1px solid #ddd; border-radius: 4px;">
+                        <h4 style="margin-top: 0;">Using data-sly-list (Table)</h4>
+                        <table style="width: 100%; border-collapse: collapse; font-size: 14px;">
+                            <thead>
+                                <tr style="background-color: #34495e; color: white;">
+                                    <th style="padding: 8px; text-align: left;">ID</th>
+                                    <th style="padding: 8px; text-align: left;">Name</th>
+                                    <th style="padding: 8px; text-align: left;">Department</th>
+                                </tr>
+                            </thead>
+                            <tbody data-sly-list.employee="${model.employees}">
+                                <tr data-sly-test="${employeeList.even}" style="background-color: #ecf0f1;">
+                                    <td>${employee.id}</td>
+                                    <td>${employee.name}</td>
+                                </tr>
+                                <tr data-sly-test="${!employeeList.even}" style="background-color: #5bb37d;">
+                                    <td>${employee.id}</td>
+                                    <td>${employee.name}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div style="flex: 1; background: white; padding: 15px; border: 1px solid #ddd; border-radius: 4px;">
+                        <h4 style="margin-top: 0;">Using data-sly-repeat</h4>
+                        <div data-sly-repeat.employee="${model.employees}" style="padding: 5px; background: #f9f9f9; margin-bottom: 5px; border: 1px solid #eee;">
+                            <strong>${employee.name}</strong> <em>(${employee.department})</em>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- 7. data-sly-template and data-sly-call -->
+            <section style="margin-bottom: 30px;">
+                <h2 style="color: #2980b9; border-bottom: 1px solid #eee; padding-bottom: 5px;">5. Templates (data-sly-template & call)</h2>
+                
+                <!-- Define the template inline -->
+                <template data-sly-template.employeeCard="${@ empName, empDept}">
+                    <div style="display: inline-block; padding: 10px 15px; background: #8e44ad; color: white; border-radius: 4px; margin-right: 10px;">
+                        <h4 style="margin: 0;">${empName}</h4>
+                        <small>${empDept}</small>
+                    </div>
+                </template>
+
+                <div style="background: white; padding: 15px; border: 1px solid #ddd; border-radius: 4px;">
+                    <sly data-sly-list.employee="${model.employees}">
+                        <!-- Call the template for each employee -->
+                        <sly data-sly-call="${employeeCard @ empName=employee.name, empDept=employee.department}"></sly>
+                    </sly>
+                </div>
+            </section>
+
+            <!-- 8. data-sly-attribute -->
+            <section style="margin-bottom: 30px;">
+                <h2 style="color: #2980b9; border-bottom: 1px solid #eee; padding-bottom: 5px;">6. Dynamic Attributes (data-sly-attribute)</h2>
+                <div style="background: white; padding: 15px; border: 1px solid #ddd; border-radius: 4px;">
+                    <a data-sly-attribute.href="${model.url}" 
+                       data-sly-attribute.title="${model.title}" 
+                       style="padding: 10px 15px; background: #27ae60; color: white; text-decoration: none; border-radius: 4px;">
+                        Click Me (Dynamic Link)
+                    </a>
+                </div>
+            </section>
+
+            <!-- 9. Context-Aware Escaping -->
+            <section style="margin-bottom: 30px;">
+                <h2 style="color: #2980b9; border-bottom: 1px solid #eee; padding-bottom: 5px;">7. Context-Aware Escaping</h2>
+                <div style="background: white; padding: 15px; border: 1px solid #ddd; border-radius: 4px;">
+                    <h4 style="margin-top: 0;">Default Escaping (Safe):</h4>
+                    <div style="padding: 10px; background: #fdfdfd; border: 1px solid #eee; margin-bottom: 15px; word-break: break-all;">
+                        ${model.unsafeHtml}
+                    </div>
+
+                    <h4 style="margin-top: 0;">Unsafe Context (Danger):</h4>
+                    <div style="padding: 10px; background: #fdfdfd; border: 1px solid #eee; word-break: break-all;">
+                        ${model.unsafeHtml @ context='unsafe'}
+                    </div>
+                </div>
+            </section>
+
+            <!-- 10. Variable Initialization (data-sly-set) -->
+            <section>
+                <h2 style="color: #2980b9; border-bottom: 1px solid #eee; padding-bottom: 5px;">8. Local Variables (data-sly-set)</h2>
+                <div style="background: white; padding: 15px; border: 1px solid #ddd; border-radius: 4px;">
+                    <sly data-sly-set.totalEmployees="${model.employees.size}"></sly>
+                    <p style="margin: 0;">Total Employees Count (stored in HTL variable): <strong>${totalEmployees}</strong></p>
+                </div>
+            </section>
+
+        </div>
+    </div>
+</sly>

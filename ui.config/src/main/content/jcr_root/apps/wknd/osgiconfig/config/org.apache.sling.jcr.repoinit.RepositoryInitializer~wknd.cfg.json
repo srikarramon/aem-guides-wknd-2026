@@ -1,0 +1,9 @@
+{
+  "scripts": [
+    "create service user wknd-service-user with path system/wknd",
+    "set ACL for wknd-service-user",
+    "  allow jcr:read on /content/wknd",
+    "  allow jcr:read on /conf/wknd",
+    "end"
+  ]
+}

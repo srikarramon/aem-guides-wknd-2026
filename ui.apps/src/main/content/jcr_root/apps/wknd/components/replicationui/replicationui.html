@@ -1,0 +1,92 @@
+<div data-sly-use.model="com.adobe.aem.guides.wknd.core.models.ReplicationUIModel" 
+     class="cmp-replication-ui" 
+     style="padding: 20px; border: 1px solid #ccc; max-width: 800px; margin: 20px auto; border-radius: 8px; font-family: sans-serif; background-color: #fafbfc;">
+    
+    <h2 style="margin-top: 0; color: #ff5c5c;">Publisher Console</h2>
+
+    <sly data-sly-test="${!model.basePath}">
+        <p style="color: red;">Please configure the Base Path in the component dialog.</p>
+    </sly>
+
+    <sly data-sly-test="${model.basePath}">
+        <p><strong>Target Directory:</strong> <code>${model.basePath}</code></p>
+
+        <!-- PAGE LISTING -->
+        <table style="width: 100%; border-collapse: collapse; text-align: left; background-color: white;">
+            <thead>
+                <tr style="background: #eee;">
+                    <th style="padding: 8px; border-bottom: 2px solid #ccc;">Page Title</th>
+                    <th style="padding: 8px; border-bottom: 2px solid #ccc;">Page Path</th>
+                    <th style="padding: 8px; border-bottom: 2px solid #ccc;">Actions</th>
+                </tr>
+            </thead>
+            <tbody data-sly-list.page="${model.childPages}">
+                <tr style="border-bottom: 1px solid #ddd;">
+                    <td style="padding: 8px;"><strong>${page.title}</strong></td>
+                    <td style="padding: 8px; font-size: 12px; color: #555;">${page.path}</td>
+                    <td style="padding: 8px; display: flex; gap: 5px;">
+                        <button onclick="executeReplication('ACTIVATE', '${page.path @ context='scriptString'}')" 
+                                style="cursor: pointer; background: #28a745; color: white; border: none; padding: 5px 10px; border-radius: 3px;">
+                            Publish
+                        </button>
+                        <button onclick="executeReplication('DEACTIVATE', '${page.path @ context='scriptString'}')" 
+                                style="cursor: pointer; background: #dc3545; color: white; border: none; padding: 5px 10px; border-radius: 3px;">
+                            Unpublish
+                        </button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+        <p data-sly-test="${!model.childPages}" style="font-style: italic; color: #666;">No child pages found.</p>
+
+        <!-- STATUS MESSAGE -->
+        <div id="repStatusMessage" style="margin-top: 20px; padding: 10px; border-radius: 4px; display: none;"></div>
+
+        <script>
+            function executeReplication(action, targetPath) {
+                const statusBox = document.getElementById('repStatusMessage');
+                statusBox.style.display = 'none';
+
+                let formData = new URLSearchParams();
+                formData.append('action', action);
+                formData.append('targetPath', targetPath);
+
+                // 1. Fetch CSRF Token
+                fetch('/libs/granite/csrf/token.json', { cache: 'no-store', credentials: 'same-origin' })
+                .then(response => response.json())
+                .then(csrfData => {
+                    // 2. Execute Action
+                    return fetch('/bin/wknd/replication-action', {
+                        method: 'POST',
+                        body: formData,
+                        credentials: 'same-origin',
+                        headers: {
+                            'Content-Type': 'application/x-www-form-urlencoded',
+                            'CSRF-Token': csrfData.token
+                        }
+                    });
+                })
+                .then(response => response.json().then(data => ({ status: response.status, body: data })))
+                .then(result => {
+                    statusBox.style.display = 'block';
+                    if (result.status === 200) {
+                        statusBox.style.backgroundColor = '#d4edda';
+                        statusBox.style.color = '#155724';
+                        statusBox.innerText = result.body.message;
+                    } else {
+                        statusBox.style.backgroundColor = '#f8d7da';
+                        statusBox.style.color = '#721c24';
+                        statusBox.innerText = result.body.message;
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    statusBox.style.display = 'block';
+                    statusBox.style.backgroundColor = '#f8d7da';
+                    statusBox.style.color = '#721c24';
+                    statusBox.innerText = 'A critical server error occurred.';
+                });
+            }
+        </script>
+    </sly>
+</div>

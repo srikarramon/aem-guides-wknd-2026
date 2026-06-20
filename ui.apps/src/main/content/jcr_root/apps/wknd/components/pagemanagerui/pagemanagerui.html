@@ -1,0 +1,129 @@
+<div data-sly-use.model="com.adobe.aem.guides.wknd.core.models.PageManagerUIModel" 
+     class="cmp-pagemanager-ui" 
+     style="padding: 20px; border: 1px solid #ccc; max-width: 800px; margin: 20px auto; border-radius: 8px; font-family: sans-serif;">
+    
+    <h2 style="margin-top: 0;">Site Admin Console</h2>
+
+    <sly data-sly-test="${!model.basePath}">
+        <p style="color: red;">Please configure the Base Path and Default Template in the component dialog.</p>
+    </sly>
+
+    <sly data-sly-test="${model.basePath}">
+        <p><strong>Managing Path:</strong> <code>${model.basePath}</code></p>
+        <p><strong>Default Template:</strong> <code>${model.defaultTemplate}</code></p>
+
+        <!-- CREATE PAGE FORM -->
+        <div style="background: #f9f9f9; padding: 15px; border-radius: 6px; margin-bottom: 20px;">
+            <h3 style="margin-top: 0;">Create New Page</h3>
+            <form id="createPageForm" style="display: flex; gap: 10px; align-items: flex-end;">
+                <div>
+                    <label style="display: block; font-size: 12px; font-weight: bold;">Page Name (URL)</label>
+                    <input type="text" id="createPageName" required style="padding: 6px;">
+                </div>
+                <div>
+                    <label style="display: block; font-size: 12px; font-weight: bold;">Page Title</label>
+                    <input type="text" id="createPageTitle" required style="padding: 6px;">
+                </div>
+                <button type="button" onclick="executePageAction('CREATE', '${model.basePath @ context='scriptString'}')" 
+                        style="padding: 7px 15px; background: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer;">
+                    Create
+                </button>
+            </form>
+        </div>
+
+        <!-- PAGE LISTING -->
+        <table style="width: 100%; border-collapse: collapse; text-align: left;">
+            <thead>
+                <tr style="background: #eee;">
+                    <th style="padding: 8px; border-bottom: 2px solid #ccc;">Page Title</th>
+                    <th style="padding: 8px; border-bottom: 2px solid #ccc;">Page Path</th>
+                    <th style="padding: 8px; border-bottom: 2px solid #ccc;">Actions</th>
+                </tr>
+            </thead>
+            <tbody data-sly-list.page="${model.childPages}">
+                <tr style="border-bottom: 1px solid #ddd;">
+                    <td style="padding: 8px;"><strong>${page.title}</strong></td>
+                    <td style="padding: 8px; font-size: 12px; color: #555;">${page.path}</td>
+                    <td style="padding: 8px; display: flex; gap: 5px;">
+                        <button onclick="executePageAction('COPY', '${page.path @ context='scriptString'}')" style="cursor: pointer;">Copy</button>
+                        <button onclick="executePageAction('MOVE', '${page.path @ context='scriptString'}')" style="cursor: pointer;">Move</button>
+                        <button onclick="executePageAction('DELETE', '${page.path @ context='scriptString'}')" style="cursor: pointer; color: red;">Delete</button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+        <p data-sly-test="${!model.childPages}" style="font-style: italic; color: #666;">No child pages found.</p>
+
+        <!-- STATUS MESSAGE -->
+        <div id="pmStatusMessage" style="margin-top: 20px; padding: 10px; border-radius: 4px; display: none;"></div>
+
+        <script>
+            function executePageAction(action, targetPath) {
+                const statusBox = document.getElementById('pmStatusMessage');
+                statusBox.style.display = 'none';
+
+                let formData = new URLSearchParams();
+                formData.append('action', action);
+                formData.append('targetPath', targetPath);
+
+                if (action === 'CREATE') {
+                    const pageName = document.getElementById('createPageName').value;
+                    const pageTitle = document.getElementById('createPageTitle').value;
+                    if (!pageName || !pageTitle) {
+                        alert("Please fill in both Page Name and Title.");
+                        return;
+                    }
+                    formData.append('parentPath', targetPath); // For create, targetPath is basePath
+                    formData.append('pageName', pageName);
+                    formData.append('pageTitle', pageTitle);
+                    formData.append('templatePath', '${model.defaultTemplate @ context="scriptString"}');
+                } else if (action === 'DELETE') {
+                    if (!confirm("Are you sure you want to delete this page? " + targetPath)) return;
+                } else if (action === 'COPY' || action === 'MOVE') {
+                    const dest = prompt("Enter the destination path (e.g., /content/wknd/us/en/magazine):", "${model.basePath @ context='scriptString'}");
+                    if (!dest) return;
+                    formData.append('destinationPath', dest);
+                }
+
+                // 1. Fetch CSRF Token
+                fetch('/libs/granite/csrf/token.json', { cache: 'no-store', credentials: 'same-origin' })
+                .then(response => response.json())
+                .then(csrfData => {
+                    // 2. Execute Action
+                    return fetch('/bin/wknd/pagemanager-action', {
+                        method: 'POST',
+                        body: formData,
+                        credentials: 'same-origin',
+                        headers: {
+                            'Content-Type': 'application/x-www-form-urlencoded',
+                            'CSRF-Token': csrfData.token
+                        }
+                    });
+                })
+                .then(response => response.json().then(data => ({ status: response.status, body: data })))
+                .then(result => {
+                    statusBox.style.display = 'block';
+                    if (result.status === 200) {
+                        statusBox.style.backgroundColor = '#d4edda';
+                        statusBox.style.color = '#155724';
+                        statusBox.innerText = result.body.message + " (Refreshing...)";
+                        
+                        // Auto-refresh after 1.5 seconds on success to show updated UI
+                        setTimeout(() => location.reload(), 1500);
+                    } else {
+                        statusBox.style.backgroundColor = '#f8d7da';
+                        statusBox.style.color = '#721c24';
+                        statusBox.innerText = result.body.message;
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    statusBox.style.display = 'block';
+                    statusBox.style.backgroundColor = '#f8d7da';
+                    statusBox.style.color = '#721c24';
+                    statusBox.innerText = 'A critical server error occurred.';
+                });
+            }
+        </script>
+    </sly>
+</div>
